@@ -23,7 +23,7 @@ export function applyShot(state, shot) {
     });
     state.anomalies.find((item) => item.id === 'echo-a').scanned = true;
     state.feats = new Set(['first-light', 'three-charts', 'deep-diver', 'gate-passer']);
-    state.upgrades = new Set(['lens', 'coil', 'press']);
+    state.upgrades = new Set(['lens', 'coil', 'press', 'drone']);
     state.contracts[0].done = true;
     state.contracts[1].progress = 5;
     state.log = [

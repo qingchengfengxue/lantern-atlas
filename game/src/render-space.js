@@ -166,6 +166,73 @@ function drawAnomaly(ctx, anomaly, x, y, state) {
   ctx.restore();
 }
 
+function drawSurveyRoutes(ctx, state) {
+  const charted = state.worlds.filter((world) => world.charted);
+  ctx.save();
+  ctx.strokeStyle = '#7fe3d033';
+  ctx.lineWidth = 1.2;
+  ctx.setLineDash([3, 9]);
+  for (let i = 1; i < charted.length; i++) {
+    const a = charted[i - 1];
+    const b = charted[i];
+    if (Math.hypot(a.x - b.x, a.y - b.y) > 620) continue;
+    ctx.beginPath();
+    ctx.moveTo(a.x - (state.cameraX ?? 0), a.y - (state.cameraY ?? 0));
+    ctx.lineTo(b.x - (state.cameraX ?? 0), b.y - (state.cameraY ?? 0));
+    ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  ctx.restore();
+}
+
+function drawAsteroidBelt(ctx, state, cameraX, cameraY, width, height) {
+  ctx.save();
+  for (let i = 0; i < 120; i++) {
+    const angle = randomAt(state.seed + 31, i) * Math.PI * 2;
+    const radius = 150 + randomAt(state.seed + 47, i) * 230;
+    const x = 930 + Math.cos(angle) * radius * 1.25 - cameraX;
+    const y = 660 + Math.sin(angle) * radius * 0.65 - cameraY;
+    if (x < -10 || x > width + 10 || y < 60 || y > height - 50) continue;
+    const size = 1.5 + randomAt(state.seed + 59, i) * 3.5;
+    ctx.fillStyle = i % 5 === 0 ? '#f5d48a88' : '#8fa4c466';
+    ctx.beginPath();
+    ctx.moveTo(x - size, y + size * 0.5);
+    ctx.lineTo(x, y - size);
+    ctx.lineTo(x + size, y + size * 0.6);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawDrone(ctx, state) {
+  if (!state.upgrades.has('drone')) return;
+  const ship = state.ship;
+  const x = ship.x - (state.cameraX ?? 0) + Math.cos(state.time * 2) * 54 + 44;
+  const y = ship.y - (state.cameraY ?? 0) + Math.sin(state.time * 2) * 36 - 34;
+  ctx.save();
+  ctx.strokeStyle = '#7fe3d088';
+  ctx.lineWidth = 1;
+  ctx.setLineDash([2, 5]);
+  ctx.beginPath();
+  ctx.moveTo(ship.x - (state.cameraX ?? 0), ship.y - (state.cameraY ?? 0));
+  ctx.lineTo(x, y);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = '#bffff0';
+  ctx.beginPath();
+  ctx.moveTo(x, y - 6);
+  ctx.lineTo(x + 5, y);
+  ctx.lineTo(x, y + 6);
+  ctx.lineTo(x - 5, y);
+  ctx.closePath();
+  ctx.fill();
+  ctx.font = `700 10px ${FONT}`;
+  ctx.fillStyle = '#7fe3d0';
+  ctx.fillText('DRONE', x + 8, y + 4);
+  ctx.restore();
+}
+
 function drawGate(ctx, state) {
   const gate = state.gate;
   const x = gate.x - (state.cameraX ?? 0);
@@ -326,6 +393,8 @@ export function drawSpace(ctx, state, width, height) {
 
   starfield(ctx, state, cameraX, cameraY, width, height);
   sectorBands(ctx, cameraX, height);
+  drawSurveyRoutes(ctx, state);
+  drawAsteroidBelt(ctx, state, cameraX, cameraY, width, height);
   drawGate(ctx, state);
   for (const anomaly of state.anomalies) {
     const x = anomaly.x - cameraX;
@@ -342,6 +411,7 @@ export function drawSpace(ctx, state, width, height) {
   drawWaypoint(ctx, state);
   drawScan(ctx, state);
   drawShip(ctx, state);
+  drawDrone(ctx, state);
 
   ctx.save();
   ctx.font = `600 12px ${FONT}`;
