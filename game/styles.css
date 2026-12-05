@@ -1,0 +1,21 @@
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 1200px;
+  height: 750px;
+  overflow: hidden;
+  background: #070b18;
+}
+
+#screen {
+  display: block;
+  width: 1200px;
+  height: 750px;
+  background: #080d20;
+  image-rendering: auto;
+  cursor: crosshair;
+  outline: none;
+  touch-action: none;
+}
